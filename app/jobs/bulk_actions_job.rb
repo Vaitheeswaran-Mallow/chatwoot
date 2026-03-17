@@ -22,12 +22,21 @@ class BulkActionsJob < ApplicationJob
   end
 
   def bulk_conversation_update
-    params = available_params(@params)
+    update_params = available_params(@params)
     records.each do |conversation|
       bulk_add_labels(conversation)
       bulk_snoozed_until(conversation)
-      conversation.update(params) if params
+      post_handoff_summary_if_assigning(conversation, update_params)
+      conversation.update(update_params) if update_params
     end
+  end
+
+  def post_handoff_summary_if_assigning(conversation, update_params)
+    return unless update_params
+    return unless update_params[:assignee_id].present? || update_params['assignee_id'].present? ||
+                  update_params[:team_id].present? || update_params['team_id'].present?
+
+    Conversations::HandoffSummaryNoteService.new(conversation: conversation, user: Current.user).post
   end
 
   def bulk_remove_labels

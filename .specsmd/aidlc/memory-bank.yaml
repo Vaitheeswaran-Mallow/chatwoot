@@ -1,0 +1,25 @@
+# AI-DLC Memory Bank schema
+# See https://specs.md/core-concepts/memory-bank
+version: "1.0"
+flow: aidlc
+structure:
+  intents:
+    pattern: "{intent-name}/"
+    required:
+      - requirements.md
+      - system-context.md
+    optional:
+      - units/
+  bolts:
+    pattern: "{bolt-id}/"
+    optional: true
+  standards:
+    required:
+      - tech-stack.md
+      - coding-standards.md
+    optional:
+      - system-architecture.md
+      - ux-guide.md
+      - api-conventions.md
+  operations:
+    optional: true

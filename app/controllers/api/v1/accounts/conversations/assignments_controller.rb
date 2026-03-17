@@ -1,9 +1,9 @@
 class Api::V1::Accounts::Conversations::AssignmentsController < Api::V1::Accounts::Conversations::BaseController
-  # assigns agent/team to a conversation
+  # assigns agent/team to a conversation (assignee_id can be present or null for unassign)
   def create
-    if params.key?(:assignee_id) || agent_bot_assignment?
+    if agent_bot_assignment? || params.include?(:assignee_id) || params.include?('assignee_id')
       set_agent
-    elsif params.key?(:team_id)
+    elsif params[:team_id].present? || params.include?('team_id')
       set_team
     else
       render json: nil
@@ -13,6 +13,7 @@ class Api::V1::Accounts::Conversations::AssignmentsController < Api::V1::Account
   private
 
   def set_agent
+    post_handoff_summary_if_assigning_agent
     resource = Conversations::AssignmentService.new(
       conversation: @conversation,
       assignee_id: params[:assignee_id],
@@ -34,9 +35,29 @@ class Api::V1::Accounts::Conversations::AssignmentsController < Api::V1::Account
   end
 
   def set_team
+    post_handoff_summary_if_assigning_team
     @team = Current.account.teams.find_by(id: params[:team_id])
     @conversation.update!(team: @team)
     render json: @team
+  end
+
+  def post_handoff_summary_if_assigning_agent
+    return if params[:assignee_id].blank? || agent_bot_assignment?
+
+    post_handoff_summary_private_note
+  end
+
+  def post_handoff_summary_if_assigning_team
+    return if params[:team_id].blank?
+
+    post_handoff_summary_private_note
+  end
+
+  def post_handoff_summary_private_note
+    Conversations::HandoffSummaryNoteService.new(
+      conversation: @conversation,
+      user: Current.user
+    ).post
   end
 
   def agent_bot_assignment?

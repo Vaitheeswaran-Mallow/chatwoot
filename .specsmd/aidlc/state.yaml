@@ -1,0 +1,26 @@
+# AI-DLC phase and intent status
+# Workflow: Inception → Construction → Operations
+# Update this file as you move phases.
+
+version: "1.0"
+flow: aidlc
+
+# Current phase: construction in progress
+current_phase: construction   # inception | inception_complete | construction | operations
+
+intents:
+  conversation-handoff-agent-team-private-note:
+    status: in_construction
+    requirements: memory-bank/intents/conversation-handoff-agent-team-private-note/requirements.md
+    system_context: memory-bank/intents/conversation-handoff-agent-team-private-note/system-context.md
+    last_updated: 2025-03-13
+
+# Bolt: handoff summary on assignment (LLM note + AssignmentsController integration)
+bolts:
+  handoff-summary-on-assignment:
+    intent: conversation-handoff-agent-team-private-note
+    status: in_progress   # not_started | in_progress | complete
+    deliverables:
+      - lib/integrations/openai/openai_prompts/handoff_summary.liquid
+      - lib/captain/handoff_summary_service.rb
+      - app/controllers/api/v1/accounts/conversations/assignments_controller.rb (post_handoff_summary_*)

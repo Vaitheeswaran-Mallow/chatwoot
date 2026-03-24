@@ -59,4 +59,11 @@ json.last_activity_at conversation.last_activity_at.to_i
 json.priority conversation.priority
 json.waiting_since conversation.waiting_since.to_i.to_i
 json.sla_policy_id conversation.sla_policy_id
+json.pinned_messages conversation.conversation_message_pins.latest_first.includes(:message, :user).map { |pin|
+  {
+    message: pin.message.push_event_data,
+    pinned_at: pin.created_at.to_i,
+    pinned_by: pin.user.push_event_data
+  }
+}
 json.partial! 'enterprise/api/v1/conversations/partials/conversation', conversation: conversation if ChatwootApp.enterprise?

@@ -136,6 +136,8 @@ Rails.application.routes.draw do
                 end
               end
               resources :assignments, only: [:create]
+              resources :message_pins, only: [:index, :create]
+              delete 'message_pins/:message_id', to: 'message_pins#destroy'
               resources :labels, only: [:create, :index]
               resource :participants, only: [:show, :create, :update, :destroy]
               resource :direct_uploads, only: [:create]

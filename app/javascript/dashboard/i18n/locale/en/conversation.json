@@ -272,6 +272,12 @@
     "CONTEXT_MENU": {
       "COPY": "Copy",
       "REPLY_TO": "Reply to this message",
+      "PIN": "Pin message",
+      "UNPIN": "Unpin message",
+      "PIN_SUCCESS": "Message pinned",
+      "PIN_FAILED": "Couldn't pin message. Try again",
+      "UNPIN_SUCCESS": "Message unpinned",
+      "UNPIN_FAILED": "Couldn't unpin message. Try again",
       "DELETE": "Delete",
       "CREATE_A_CANNED_RESPONSE": "Add to canned responses",
       "TRANSLATE": "Translate",
@@ -283,6 +289,10 @@
         "DELETE": "Delete",
         "CANCEL": "Cancel"
       }
+    },
+    "PINNED_MESSAGES": {
+      "TITLE": "Pinned messages",
+      "QUICK_ACCESS_TITLE": "Pinned message"
     },
     "SIDEBAR": {
       "CONTACT": "Contact",

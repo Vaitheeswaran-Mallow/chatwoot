@@ -348,6 +348,16 @@ const actions = {
     }
   },
 
+  pinMessage: async ({ dispatch }, { conversationId, messageId }) => {
+    await MessageApi.pin(conversationId, messageId);
+    await dispatch('getConversation', conversationId);
+  },
+
+  unpinMessage: async ({ dispatch }, { conversationId, messageId }) => {
+    await MessageApi.unpin(conversationId, messageId);
+    await dispatch('getConversation', conversationId);
+  },
+
   deleteConversation: async ({ commit, dispatch }, conversationId) => {
     try {
       await ConversationApi.delete(conversationId);

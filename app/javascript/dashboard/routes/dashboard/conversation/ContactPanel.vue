@@ -196,6 +196,7 @@ onMounted(() => {
               <ConversationInfo
                 :conversation-attributes="conversationAdditionalAttributes"
                 :contact-attributes="contactAdditionalAttributes"
+                :pinned-messages="currentChat.pinned_messages || []"
               />
             </AccordionItem>
           </div>

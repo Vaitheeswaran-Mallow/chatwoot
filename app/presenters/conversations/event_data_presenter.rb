@@ -16,6 +16,7 @@ class Conversations::EventDataPresenter < SimpleDelegator
       unread_count: unread_incoming_messages.count,
       first_reply_created_at: first_reply_created_at,
       priority: priority,
+      pinned_messages: pinned_messages_payload,
       waiting_since: waiting_since.to_i,
       **push_timestamps
     }
@@ -46,6 +47,16 @@ class Conversations::EventDataPresenter < SimpleDelegator
       created_at: created_at.to_i,
       updated_at: updated_at.to_f
     }
+  end
+
+  def pinned_messages_payload
+    conversation_message_pins.latest_first.includes(:message, :user).map do |pin|
+      {
+        message: pin.message.push_event_data,
+        pinned_at: pin.created_at.to_i,
+        pinned_by: pin.user.push_event_data
+      }
+    end
   end
 end
 Conversations::EventDataPresenter.prepend_mod_with('Conversations::EventDataPresenter')

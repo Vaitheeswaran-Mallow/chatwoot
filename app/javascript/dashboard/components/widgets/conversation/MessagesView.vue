@@ -11,6 +11,7 @@ import MessageList from 'next/message/MessageList.vue';
 import ConversationLabelSuggestion from './conversation/LabelSuggestion.vue';
 import Banner from 'dashboard/components/ui/Banner.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
 
 // stores and apis
 import { mapGetters } from 'vuex';
@@ -43,6 +44,7 @@ export default {
     Banner,
     ConversationLabelSuggestion,
     Spinner,
+    Icon,
   },
   mixins: [inboxMixin],
   setup() {
@@ -235,6 +237,12 @@ export default {
           ? 'CONVERSATION.UNREAD_MESSAGES'
           : 'CONVERSATION.UNREAD_MESSAGE';
       return `${count} ${this.$t(label)}`;
+    },
+    pinnedMessages() {
+      return this.currentChat.pinned_messages || [];
+    },
+    firstPinnedMessage() {
+      return this.pinnedMessages[0] || null;
     },
     inboxSupportsReplyTo() {
       const incoming = this.inboxHasFeature(INBOX_FEATURES.REPLY_TO);
@@ -437,6 +445,9 @@ export default {
       const payload = useSnakeCase(message);
       await this.$store.dispatch('sendMessageWithData', payload);
     },
+    jumpToPinnedMessage(messageId) {
+      emitter.emit(BUS_EVENTS.SCROLL_TO_MESSAGE, { messageId });
+    },
   },
 };
 </script>
@@ -457,6 +468,31 @@ export default {
       class="mx-2 mt-2 overflow-hidden rounded-lg"
       :banner-message="$t('CONVERSATION.OLD_INSTAGRAM_INBOX_REPLY_BANNER')"
     />
+    <div
+      v-if="firstPinnedMessage"
+      class="px-4 py-3 border-b border-n-weak bg-n-alpha-1"
+    >
+      <p
+        class="text-xs font-medium text-n-slate-11 mb-2 flex items-center gap-1"
+      >
+        <Icon icon="i-lucide-pin" class="size-3.5 text-n-slate-10" />
+        {{ $t('CONVERSATION.PINNED_MESSAGES.QUICK_ACCESS_TITLE') }}
+      </p>
+      <button
+        class="w-full text-left px-2 py-1.5 rounded-md bg-n-background hover:bg-n-slate-2 transition-colors"
+        @click="jumpToPinnedMessage(firstPinnedMessage.message.id)"
+      >
+        <p class="text-xs text-n-slate-11 truncate">
+          {{
+            firstPinnedMessage.message.sender?.name || $t('CONVERSATION.BOT')
+          }}
+          -
+          {{
+            firstPinnedMessage.message.content || $t('CONVERSATION.NO_CONTENT')
+          }}
+        </p>
+      </button>
+    </div>
     <MessageList
       ref="conversationPanelRef"
       class="conversation-panel flex-shrink flex-grow basis-px flex flex-col overflow-y-auto relative h-full m-0 pb-4"

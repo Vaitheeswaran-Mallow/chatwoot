@@ -1,8 +1,11 @@
 <script setup>
 import { computed } from 'vue';
 import { getLanguageName } from 'dashboard/components/widgets/conversation/advancedFilterItems/languages';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import ContactDetailsItem from './ContactDetailsItem.vue';
 import CustomAttributes from './customAttributes/CustomAttributes.vue';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
 
 const props = defineProps({
   conversationAttributes: {
@@ -12,6 +15,10 @@ const props = defineProps({
   contactAttributes: {
     type: Object,
     default: () => ({}),
+  },
+  pinnedMessages: {
+    type: Array,
+    default: () => [],
   },
 });
 
@@ -82,6 +89,10 @@ const staticElements = computed(() =>
     },
   ].filter(attribute => !!attribute.content.value)
 );
+
+const jumpToPinnedMessage = messageId => {
+  emitter.emit(BUS_EVENTS.SCROLL_TO_MESSAGE, { messageId });
+};
 </script>
 
 <template>
@@ -110,5 +121,30 @@ const staticElements = computed(() =>
         </ContactDetailsItem>
       </template>
     </CustomAttributes>
+
+    <div
+      v-if="pinnedMessages.length"
+      class="px-3 py-2 mt-2 rounded-lg border border-n-weak bg-n-surface-1"
+    >
+      <p
+        class="text-xs font-medium text-n-slate-11 mb-2 flex items-center gap-1"
+      >
+        <Icon icon="i-lucide-pin" class="size-3.5 text-n-slate-10" />
+        {{ $t('CONVERSATION.PINNED_MESSAGES.TITLE') }}
+      </p>
+      <div class="flex flex-col gap-1.5 max-h-44 overflow-y-auto">
+        <button
+          v-for="pinnedItem in pinnedMessages"
+          :key="pinnedItem.message.id"
+          class="text-left px-2 py-1.5 rounded-md bg-n-alpha-1 hover:bg-n-slate-2 transition-colors"
+          @click="jumpToPinnedMessage(pinnedItem.message.id)"
+        >
+          <p class="text-xs text-n-slate-11 truncate">
+            {{ pinnedItem.message.sender?.name || $t('CONVERSATION.BOT') }} -
+            {{ pinnedItem.message.content || $t('CONVERSATION.NO_CONTENT') }}
+          </p>
+        </button>
+      </div>
+    </div>
   </div>
 </template>

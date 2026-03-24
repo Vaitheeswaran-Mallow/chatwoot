@@ -63,6 +63,7 @@ export default {
       getAccount: 'accounts/getAccount',
       currentAccountId: 'getCurrentAccountId',
       getUISettings: 'getUISettings',
+      selectedChat: 'getSelectedChat',
     }),
     plainTextContent() {
       return this.getPlainText(this.messageContent);
@@ -79,6 +80,14 @@ export default {
     contentAttributes() {
       return useSnakeCase(
         this.message.content_attributes ?? this.message.contentAttributes
+      );
+    },
+    pinnedMessages() {
+      return this.selectedChat?.pinned_messages || [];
+    },
+    isPinned() {
+      return this.pinnedMessages.some(
+        pinnedMessage => pinnedMessage.message?.id === this.messageId
       );
     },
   },
@@ -151,6 +160,32 @@ export default {
     },
     closeDeleteModal() {
       this.showDeleteModal = false;
+    },
+    async pinMessage() {
+      try {
+        await this.$store.dispatch('pinMessage', {
+          conversationId: this.conversationId,
+          messageId: this.messageId,
+        });
+        useAlert(this.$t('CONVERSATION.CONTEXT_MENU.PIN_SUCCESS'));
+      } catch (error) {
+        useAlert(this.$t('CONVERSATION.CONTEXT_MENU.PIN_FAILED'));
+      } finally {
+        this.handleClose();
+      }
+    },
+    async unpinMessage() {
+      try {
+        await this.$store.dispatch('unpinMessage', {
+          conversationId: this.conversationId,
+          messageId: this.messageId,
+        });
+        useAlert(this.$t('CONVERSATION.CONTEXT_MENU.UNPIN_SUCCESS'));
+      } catch (error) {
+        useAlert(this.$t('CONVERSATION.CONTEXT_MENU.UNPIN_FAILED'));
+      } finally {
+        this.handleClose();
+      }
     },
   },
 };
@@ -233,6 +268,24 @@ export default {
           }"
           variant="icon"
           @click.stop="copyLinkToMessage"
+        />
+        <MenuItem
+          v-if="enabledOptions['pin'] && !isPinned"
+          :option="{
+            icon: 'pin',
+            label: $t('CONVERSATION.CONTEXT_MENU.PIN'),
+          }"
+          variant="icon"
+          @click.stop="pinMessage"
+        />
+        <MenuItem
+          v-if="enabledOptions['pin'] && isPinned"
+          :option="{
+            icon: 'pin-off',
+            label: $t('CONVERSATION.CONTEXT_MENU.UNPIN'),
+          }"
+          variant="icon"
+          @click.stop="unpinMessage"
         />
         <MenuItem
           v-if="enabledOptions['cannedResponse']"

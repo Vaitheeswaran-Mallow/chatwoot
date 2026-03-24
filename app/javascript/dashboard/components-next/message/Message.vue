@@ -386,6 +386,11 @@ const contextMenuEnabledOptions = computed(() => {
       !props.private &&
       props.inboxSupportsReplyTo.outgoing &&
       !isFailedOrProcessing,
+    pin:
+      !props.private &&
+      !isFailedOrProcessing &&
+      !isMessageDeleted.value &&
+      props.messageType !== MESSAGE_TYPES.ACTIVITY,
   };
 });
 

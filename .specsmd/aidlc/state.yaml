@@ -5,21 +5,34 @@
 version: "1.0"
 flow: aidlc
 
-# Current phase: construction in progress
+# Current phase: intent ready for implementation
 current_phase: construction   # inception | inception_complete | construction | operations
 
 intents:
+  conversation-message-pinning:
+    status: in_progress
+    requirements: memory-bank/intents/conversation-message-pinning/requirements.md
+    system_context: memory-bank/intents/conversation-message-pinning/system-context.md
+    last_updated: 2026-03-24
   conversation-handoff-agent-team-private-note:
-    status: in_construction
+    status: complete
     requirements: memory-bank/intents/conversation-handoff-agent-team-private-note/requirements.md
     system_context: memory-bank/intents/conversation-handoff-agent-team-private-note/system-context.md
     last_updated: 2025-03-13
 
 # Bolt: handoff summary on assignment (LLM note + AssignmentsController integration)
 bolts:
+  conversation-message-pinning-mvp:
+    intent: conversation-message-pinning
+    status: in_progress   # not_started | in_progress | complete
+    deliverables:
+      - app/models/conversation_message_pin.rb
+      - db/migrate/*_create_conversation_message_pins.rb
+      - app/controllers/api/v1/accounts/conversations/message_pins_controller.rb
+      - app/javascript/dashboard/**/* (pinned messages UI + thread jump)
   handoff-summary-on-assignment:
     intent: conversation-handoff-agent-team-private-note
-    status: in_progress   # not_started | in_progress | complete
+    status: complete   # not_started | in_progress | complete
     deliverables:
       - lib/integrations/openai/openai_prompts/handoff_summary.liquid
       - lib/captain/handoff_summary_service.rb

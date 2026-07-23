@@ -2,7 +2,16 @@ import { shallowMount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import PinnedMessagesBanner from '../PinnedMessagesBanner.vue';
 
-const render = (pinnedMessages, dispatch = vi.fn()) => {
+vi.mock('vue-i18n', () => ({
+  useI18n: () => ({ t: msg => msg }),
+}));
+vi.mock('dashboard/composables', () => ({
+  useAlert: vi.fn(),
+}));
+
+const { useAlert } = await import('dashboard/composables');
+
+const render = (pinnedMessages, dispatch = vi.fn(() => Promise.resolve())) => {
   const store = createStore({
     getters: { getPinnedMessages: () => pinnedMessages },
     actions: { togglePin: dispatch },
@@ -65,6 +74,20 @@ describe('PinnedMessagesBanner', () => {
       conversationId: 1,
       messageId: 10,
     });
+  });
+
+  it('surfaces an error toast when unpin fails', async () => {
+    useAlert.mockClear();
+    const dispatch = vi.fn(() => Promise.reject(new Error('boom')));
+    const wrapper = render(
+      [{ id: 10, content: 'hello world', conversation_id: 1, pinned: true }],
+      dispatch
+    );
+    const unpinButton = wrapper.find('[data-testid="pinned-unpin-10"]');
+    await unpinButton.trigger('click');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(useAlert).toHaveBeenCalledWith('CONVERSATION.PINNED_MESSAGES.ERROR');
   });
 
   it('emits SCROLL_TO_MESSAGE when an entry is clicked', async () => {

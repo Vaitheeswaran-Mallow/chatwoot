@@ -144,11 +144,15 @@ export default {
       this.$emit('replyTo', this.message);
       this.handleClose();
     },
-    handleTogglePin() {
-      this.$store.dispatch('togglePin', {
-        conversationId: this.conversationId,
-        messageId: this.messageId,
-      });
+    async handleTogglePin() {
+      try {
+        await this.$store.dispatch('togglePin', {
+          conversationId: this.conversationId,
+          messageId: this.messageId,
+        });
+      } catch (error) {
+        useAlert(this.$t('CONVERSATION.PINNED_MESSAGES.ERROR'));
+      }
       this.handleClose();
     },
     openDeleteModal() {

@@ -2,8 +2,15 @@ import { shallowMount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import MessageContextMenu from '../MessageContextMenu.vue';
 
+vi.mock('dashboard/composables', () => ({
+  useAlert: vi.fn(),
+  useTrack: vi.fn(),
+}));
+
+const { useAlert } = await import('dashboard/composables');
+
 const render = (messageOverrides = {}, storeOverrides = {}) => {
-  const togglePin = vi.fn(() => Promise.resolve());
+  const togglePin = storeOverrides.togglePin ?? vi.fn(() => Promise.resolve());
   const store = createStore({
     state: { accounts: { accounts: [] } },
     getters: {
@@ -95,5 +102,20 @@ describe('MessageContextMenu', () => {
       conversationId: 1,
       messageId: 10,
     });
+  });
+
+  it('surfaces an error toast when the pin API call fails', async () => {
+    useAlert.mockClear();
+    const togglePin = vi.fn(() => Promise.reject(new Error('boom')));
+    const { wrapper } = render({ pinned: false }, { togglePin });
+    const pinItem = findMenuItemByLabel(
+      wrapper,
+      'CONVERSATION.CONTEXT_MENU.PIN'
+    );
+    await pinItem.trigger('click');
+    // wait for the rejected dispatch to be awaited
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(useAlert).toHaveBeenCalledWith('CONVERSATION.PINNED_MESSAGES.ERROR');
   });
 });

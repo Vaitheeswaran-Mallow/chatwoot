@@ -165,9 +165,6 @@ const getters = {
     const { messages = [] } = _getters.getSelectedChat;
     return messages.filter(message => message.pinned);
   },
-  getPinnedChats: ({ allConversations }) => {
-    return allConversations.filter(conversation => conversation.pinned);
-  },
 };
 
 export default getters;

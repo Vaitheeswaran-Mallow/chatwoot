@@ -1,12 +1,15 @@
 <script setup>
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { useAlert } from 'dashboard/composables';
 import { emitter } from 'shared/helpers/mitt';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 
 const pinnedMessages = useMapGetter('getPinnedMessages');
 const store = useStore();
+const { t } = useI18n();
 const { getPlainText } = useMessageFormatter();
 
 const isCollapsed = ref(false);
@@ -18,11 +21,15 @@ const toggleCollapse = () => {
 const conversationIdOf = message =>
   message.conversation_id ?? message.conversationId;
 
-const unpinMessage = message => {
-  store.dispatch('togglePin', {
-    conversationId: conversationIdOf(message),
-    messageId: message.id,
-  });
+const unpinMessage = async message => {
+  try {
+    await store.dispatch('togglePin', {
+      conversationId: conversationIdOf(message),
+      messageId: message.id,
+    });
+  } catch (error) {
+    useAlert(t('CONVERSATION.PINNED_MESSAGES.ERROR'));
+  }
 };
 
 const locateMessage = message => {
@@ -36,9 +43,8 @@ const displayContent = message => {
 </script>
 
 <template>
-  <div>
+  <template v-if="pinnedMessages.length">
     <div
-      v-if="pinnedMessages.length"
       class="mx-2 mt-2 rounded-lg border border-n-weak bg-n-surface-2 dark:bg-n-solid-2"
       data-testid="pinned-messages-banner"
     >
@@ -106,5 +112,5 @@ const displayContent = message => {
         </li>
       </ul>
     </div>
-  </div>
+  </template>
 </template>

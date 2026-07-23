@@ -7,14 +7,12 @@ export default {
     );
     const message = conversation?.messages?.find(item => item.id === messageId);
     const isPinned = message?.pinned;
-    try {
-      if (isPinned) {
-        await MessageApi.unpin(conversationId, messageId);
-      } else {
-        await MessageApi.pin(conversationId, messageId);
-      }
-    } catch (error) {
-      // ignore error; realtime/store stays in sync via MESSAGE_UPDATED
+    // Let the API error propagate so callers can surface a user-visible
+    // toast; the store stays in sync via the realtime MESSAGE_UPDATED event.
+    if (isPinned) {
+      await MessageApi.unpin(conversationId, messageId);
+    } else {
+      await MessageApi.pin(conversationId, messageId);
     }
   },
 };

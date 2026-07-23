@@ -835,8 +835,12 @@ const handleDelete = conversationId => {
   deleteConversationDialogRef.value.open();
 };
 
-function toggleConversationPin(conversationId) {
-  store.dispatch('toggleConversationPin', { conversationId });
+async function toggleConversationPin(conversationId) {
+  try {
+    await store.dispatch('toggleConversationPin', { conversationId });
+  } catch (error) {
+    useAlert(t('CONVERSATION.CARD_CONTEXT_MENU.API.PIN.FAILED'));
+  }
 }
 
 provide('selectConversation', selectConversation);

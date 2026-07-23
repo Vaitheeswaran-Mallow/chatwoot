@@ -829,6 +829,21 @@ describe('#addMentions', () => {
         '/api/v1/conversations/1/messages/10/unpin'
       );
     });
+
+    it('rejects on API failure so callers can surface an error', async () => {
+      axios.post.mockRejectedValue(new Error('boom'));
+      const state = {
+        allConversations: [
+          {
+            id: 1,
+            messages: [{ id: 10, pinned: false }],
+          },
+        ],
+      };
+      await expect(
+        actions.togglePin({ state }, { conversationId: 1, messageId: 10 })
+      ).rejects.toThrow('boom');
+    });
   });
 
   describe('#toggleConversationPin', () => {
@@ -848,6 +863,16 @@ describe('#addMentions', () => {
       };
       await actions.toggleConversationPin({ state }, { conversationId: 1 });
       expect(axios.post).toHaveBeenCalledWith('/api/v1/conversations/1/unpin');
+    });
+
+    it('rejects on API failure so callers can surface an error', async () => {
+      axios.post.mockRejectedValue(new Error('boom'));
+      const state = {
+        allConversations: [{ id: 1, pinned: false }],
+      };
+      await expect(
+        actions.toggleConversationPin({ state }, { conversationId: 1 })
+      ).rejects.toThrow('boom');
     });
   });
 });

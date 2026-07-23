@@ -184,6 +184,9 @@
         "TEAM_ASSIGNMENT": {
           "SUCCESFUL": "Assigned team \"{team}\" to conversation id {conversationId}",
           "FAILED": "Couldn't assign team. Please try again."
+        },
+        "PIN": {
+          "FAILED": "Couldn't update the pinned conversation. Please try again."
         }
       }
     },
@@ -274,11 +277,9 @@
     },
     "PINNED_MESSAGES": {
       "TITLE": "Pinned messages",
-      "COLLAPSE": "Collapse pinned messages",
-      "EXPAND": "Expand pinned messages",
       "UNPIN": "Unpin",
-      "LOCATE": "Locate message",
-      "EMPTY_CONTENT": "No content to display"
+      "EMPTY_CONTENT": "No content to display",
+      "ERROR": "Couldn't update the pinned message. Please try again."
     },
     "CONTEXT_MENU": {
       "COPY": "Copy",

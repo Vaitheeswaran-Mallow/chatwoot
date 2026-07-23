@@ -36,6 +36,16 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
     render_could_not_create_error(e.message)
   end
 
+  def pin
+    message.update!(pinned: true)
+    head :ok
+  end
+
+  def unpin
+    message.update!(pinned: false)
+    head :ok
+  end
+
   def translate
     return head :ok if already_translated_content_available?
 

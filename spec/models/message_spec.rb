@@ -128,6 +128,7 @@ RSpec.describe Message do
         id: message.id,
         inbox_id: message.inbox_id,
         message_type: message.message_type_before_type_cast,
+        pinned: message.pinned,
         private: message.private,
         processed_message_content: message.processed_message_content,
         sender_id: message.sender_id,

@@ -1,3 +1,4 @@
+# rubocop:disable Metrics/ClassLength
 class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseController
   include Events::Types
   include DateRangeHelper
@@ -65,6 +66,16 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
 
   def unmute
     @conversation.unmute!
+    head :ok
+  end
+
+  def pin
+    @conversation.update!(pinned: true)
+    head :ok
+  end
+
+  def unpin
+    @conversation.update!(pinned: false)
     head :ok
   end
 
@@ -232,5 +243,6 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
     @conversation.assignee_id? && Current.user == @conversation.assignee
   end
 end
+# rubocop:enable Metrics/ClassLength
 
 Api::V1::Accounts::ConversationsController.prepend_mod_with('Api::V1::Accounts::ConversationsController')

@@ -174,6 +174,18 @@ RSpec.describe Conversation do
         .with(described_class::CONVERSATION_UPDATED, kind_of(Time), conversation: conversation, notifiable_assignee_change: true)
     end
 
+    it 'includes pinned in list_of_keys so CONVERSATION_UPDATED broadcasts pin changes' do
+      expect(conversation.list_of_keys).to include('pinned')
+    end
+
+    it 'dispatches CONVERSATION_UPDATED when pinned changes' do
+      conversation.update!(pinned: true)
+      changed_attributes = conversation.previous_changes
+      expect(Rails.configuration.dispatcher).to have_received(:dispatch)
+        .with(described_class::CONVERSATION_UPDATED, kind_of(Time), conversation: conversation, notifiable_assignee_change: false,
+                                                                    changed_attributes: changed_attributes, performed_by: nil)
+    end
+
     it 'will run conversation_updated event for conversation_language in additional_attributes' do
       conversation.additional_attributes[:conversation_language] = 'es'
       conversation.save!

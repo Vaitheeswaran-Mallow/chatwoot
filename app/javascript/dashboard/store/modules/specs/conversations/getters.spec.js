@@ -304,6 +304,32 @@ describe('#getters', () => {
     });
   });
 
+  describe('#getPinnedChats', () => {
+    it('returns only conversations where pinned is true', () => {
+      const state = {
+        allConversations: [
+          { id: 1, pinned: true },
+          { id: 2, pinned: false },
+          { id: 3, pinned: true },
+        ],
+      };
+      expect(getters.getPinnedChats(state)).toEqual([
+        { id: 1, pinned: true },
+        { id: 3, pinned: true },
+      ]);
+    });
+
+    it('returns empty array when no conversations are pinned', () => {
+      const state = {
+        allConversations: [
+          { id: 1, pinned: false },
+          { id: 2, pinned: false },
+        ],
+      };
+      expect(getters.getPinnedChats(state)).toEqual([]);
+    });
+  });
+
   describe('#getChatListFilters', () => {
     it('get chat list filters', () => {
       const conversationFilters = {

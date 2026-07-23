@@ -830,4 +830,24 @@ describe('#addMentions', () => {
       );
     });
   });
+
+  describe('#toggleConversationPin', () => {
+    it('calls pin endpoint when conversation is not pinned', async () => {
+      axios.post.mockResolvedValue();
+      const state = {
+        allConversations: [{ id: 1, pinned: false }],
+      };
+      await actions.toggleConversationPin({ state }, { conversationId: 1 });
+      expect(axios.post).toHaveBeenCalledWith('/api/v1/conversations/1/pin');
+    });
+
+    it('calls unpin endpoint when conversation is already pinned', async () => {
+      axios.post.mockResolvedValue();
+      const state = {
+        allConversations: [{ id: 1, pinned: true }],
+      };
+      await actions.toggleConversationPin({ state }, { conversationId: 1 });
+      expect(axios.post).toHaveBeenCalledWith('/api/v1/conversations/1/unpin');
+    });
+  });
 });

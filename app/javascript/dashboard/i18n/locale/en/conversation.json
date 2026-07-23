@@ -151,6 +151,9 @@
       "MARK_AS_UNREAD": "Mark as unread",
       "MARK_AS_READ": "Mark as read",
       "REOPEN": "Reopen conversation",
+      "PIN": "Pin",
+      "UNPIN": "Unpin",
+      "PINNED": "Pinned",
       "SNOOZE": {
         "TITLE": "Snooze",
         "NEXT_REPLY": "Until next reply",

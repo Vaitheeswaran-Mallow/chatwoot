@@ -268,6 +268,42 @@ describe('#getters', () => {
     });
   });
 
+  describe('#getPinnedMessages', () => {
+    it('returns only pinned messages of the active conversation', () => {
+      const state = {
+        selectedChatId: 1,
+        allConversations: [
+          {
+            id: 1,
+            messages: [
+              { id: 10, content: 'hello', pinned: true },
+              { id: 11, content: 'world', pinned: false },
+              { id: 12, content: 'pinned again', pinned: true },
+            ],
+          },
+          {
+            id: 2,
+            messages: [{ id: 20, content: 'other', pinned: true }],
+          },
+        ],
+      };
+      const getSelectedChat = {
+        messages: state.allConversations[0].messages,
+      };
+      expect(getters.getPinnedMessages(state, { getSelectedChat })).toEqual([
+        { id: 10, content: 'hello', pinned: true },
+        { id: 12, content: 'pinned again', pinned: true },
+      ]);
+    });
+
+    it('returns empty array when no messages are pinned', () => {
+      const state = { selectedChatId: 1, allConversations: [] };
+      expect(getters.getPinnedMessages(state, { getSelectedChat: {} })).toEqual(
+        []
+      );
+    });
+  });
+
   describe('#getChatListFilters', () => {
     it('get chat list filters', () => {
       const conversationFilters = {

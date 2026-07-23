@@ -796,4 +796,38 @@ describe('#addMentions', () => {
       ]);
     });
   });
+
+  describe('#togglePin', () => {
+    it('calls pin endpoint when message is not pinned', async () => {
+      axios.post.mockResolvedValue();
+      const state = {
+        allConversations: [
+          {
+            id: 1,
+            messages: [{ id: 10, pinned: false }],
+          },
+        ],
+      };
+      await actions.togglePin({ state }, { conversationId: 1, messageId: 10 });
+      expect(axios.post).toHaveBeenCalledWith(
+        '/api/v1/conversations/1/messages/10/pin'
+      );
+    });
+
+    it('calls unpin endpoint when message is already pinned', async () => {
+      axios.post.mockResolvedValue();
+      const state = {
+        allConversations: [
+          {
+            id: 1,
+            messages: [{ id: 10, pinned: true }],
+          },
+        ],
+      };
+      await actions.togglePin({ state }, { conversationId: 1, messageId: 10 });
+      expect(axios.post).toHaveBeenCalledWith(
+        '/api/v1/conversations/1/messages/10/unpin'
+      );
+    });
+  });
 });

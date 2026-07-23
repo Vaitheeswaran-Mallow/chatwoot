@@ -269,12 +269,22 @@
       "REMOVE": "Remove",
       "ASSIGN": "Assign"
     },
+    "PINNED_MESSAGES": {
+      "TITLE": "Pinned messages",
+      "COLLAPSE": "Collapse pinned messages",
+      "EXPAND": "Expand pinned messages",
+      "UNPIN": "Unpin",
+      "LOCATE": "Locate message",
+      "EMPTY_CONTENT": "No content to display"
+    },
     "CONTEXT_MENU": {
       "COPY": "Copy",
       "REPLY_TO": "Reply to this message",
       "DELETE": "Delete",
       "CREATE_A_CANNED_RESPONSE": "Add to canned responses",
       "TRANSLATE": "Translate",
+      "PIN": "Pin",
+      "UNPIN": "Unpin",
       "COPY_PERMALINK": "Copy link to the message",
       "LINK_COPIED": "Message URL copied to the clipboard",
       "DELETE_CONFIRMATION": {

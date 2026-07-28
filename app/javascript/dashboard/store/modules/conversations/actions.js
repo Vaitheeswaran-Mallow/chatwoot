@@ -11,6 +11,8 @@ import {
 } from './helpers/actionHelpers';
 import messageReadActions from './actions/messageReadActions';
 import messageTranslateActions from './actions/messageTranslateActions';
+import messagePinActions from './actions/messagePinActions';
+import conversationPinActions from './actions/conversationPinActions';
 import * as Sentry from '@sentry/vue';
 import {
   handleVoiceCallCreated,
@@ -530,6 +532,8 @@ const actions = {
 
   ...messageReadActions,
   ...messageTranslateActions,
+  ...messagePinActions,
+  ...conversationPinActions,
 };
 
 export default actions;

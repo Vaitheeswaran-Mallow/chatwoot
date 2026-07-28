@@ -18,6 +18,7 @@ export default {
     'assignPriority',
     'isConversationSelected',
     'deleteConversation',
+    'togglePin',
   ],
   props: {
     source: {
@@ -70,5 +71,6 @@ export default {
     @mark-as-read="markAsRead"
     @assign-priority="assignPriority"
     @delete-conversation="deleteConversation"
+    @toggle-pin="togglePin"
   />
 </template>

@@ -43,6 +43,20 @@ describe('#ConversationAPI', () => {
         }
       );
     });
+
+    it('#pin posts to the message pin endpoint', () => {
+      messageAPI.pin(12, 4573);
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        `/api/v1/conversations/12/messages/4573/pin`
+      );
+    });
+
+    it('#unpin posts to the message unpin endpoint', () => {
+      messageAPI.unpin(12, 4573);
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        `/api/v1/conversations/12/messages/4573/unpin`
+      );
+    });
   });
   describe('#buildCreatePayload', () => {
     it('builds form payload if file is available', () => {

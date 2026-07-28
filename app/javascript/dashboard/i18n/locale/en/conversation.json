@@ -151,6 +151,9 @@
       "MARK_AS_UNREAD": "Mark as unread",
       "MARK_AS_READ": "Mark as read",
       "REOPEN": "Reopen conversation",
+      "PIN": "Pin",
+      "UNPIN": "Unpin",
+      "PINNED": "Pinned",
       "SNOOZE": {
         "TITLE": "Snooze",
         "NEXT_REPLY": "Until next reply",
@@ -181,6 +184,9 @@
         "TEAM_ASSIGNMENT": {
           "SUCCESFUL": "Assigned team \"{team}\" to conversation id {conversationId}",
           "FAILED": "Couldn't assign team. Please try again."
+        },
+        "PIN": {
+          "FAILED": "Couldn't update the pinned conversation. Please try again."
         }
       }
     },
@@ -269,12 +275,20 @@
       "REMOVE": "Remove",
       "ASSIGN": "Assign"
     },
+    "PINNED_MESSAGES": {
+      "TITLE": "Pinned messages",
+      "UNPIN": "Unpin",
+      "EMPTY_CONTENT": "No content to display",
+      "ERROR": "Couldn't update the pinned message. Please try again."
+    },
     "CONTEXT_MENU": {
       "COPY": "Copy",
       "REPLY_TO": "Reply to this message",
       "DELETE": "Delete",
       "CREATE_A_CANNED_RESPONSE": "Add to canned responses",
       "TRANSLATE": "Translate",
+      "PIN": "Pin",
+      "UNPIN": "Unpin",
       "COPY_PERMALINK": "Copy link to the message",
       "LINK_COPIED": "Message URL copied to the clipboard",
       "DELETE_CONFIRMATION": {

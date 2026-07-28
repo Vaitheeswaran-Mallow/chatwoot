@@ -249,6 +249,19 @@ RSpec.describe 'Conversations API', type: :request do
         expect(response).to have_http_status(:success)
         expect(JSON.parse(response.body, symbolize_names: true)[:id]).to eq(conversation.display_id)
       end
+
+      it 'includes a pinned boolean in the conversation payload' do
+        create(:inbox_member, user: agent, inbox: conversation.inbox)
+        get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        payload = JSON.parse(response.body, symbolize_names: true)
+        boolean_values = [true, false]
+        expect(payload.key?(:pinned)).to be(true)
+        expect(boolean_values.include?(payload[:pinned])).to be(true)
+      end
     end
   end
 
@@ -888,6 +901,106 @@ RSpec.describe 'Conversations API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(conversation.reload.muted?).to be(false)
+      end
+    end
+  end
+
+  describe 'POST /api/v1/accounts/{account.id}/conversations/:id/pin' do
+    let(:conversation) { create(:conversation, account: account) }
+
+    context 'when it is an unauthenticated user' do
+      it 'returns unauthorized and does not pin' do
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/pin"
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(conversation.reload.pinned).to be(false)
+      end
+    end
+
+    context 'when it is an authenticated user without access to conversation' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+
+      it 'is rejected with 401/403 and does not pin' do
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/pin",
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
+        expect(conversation.reload.pinned).to be(false)
+      end
+    end
+
+    context 'when it is an authenticated user with access to conversation' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+
+      before do
+        create(:inbox_member, user: agent, inbox: conversation.inbox)
+      end
+
+      it 'pins the conversation and dispatches CONVERSATION_UPDATED' do
+        allow(Rails.configuration.dispatcher).to receive(:dispatch)
+
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/pin",
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.reload.pinned).to be(true)
+        expect(Rails.configuration.dispatcher).to have_received(:dispatch)
+          .with(Events::Types::CONVERSATION_UPDATED, kind_of(Time), conversation: kind_of(Conversation),
+                                                                    notifiable_assignee_change: false,
+                                                                    changed_attributes: kind_of(Hash),
+                                                                    performed_by: nil)
+      end
+    end
+  end
+
+  describe 'POST /api/v1/accounts/{account.id}/conversations/:id/unpin' do
+    let(:conversation) { create(:conversation, account: account, pinned: true) }
+
+    context 'when it is an unauthenticated user' do
+      it 'returns unauthorized and does not unpin' do
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/unpin"
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(conversation.reload.pinned).to be(true)
+      end
+    end
+
+    context 'when it is an authenticated user without access to conversation' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+
+      it 'is rejected with 401/403 and does not unpin' do
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/unpin",
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
+        expect(conversation.reload.pinned).to be(true)
+      end
+    end
+
+    context 'when it is an authenticated user with access to conversation' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+
+      before do
+        create(:inbox_member, user: agent, inbox: conversation.inbox)
+      end
+
+      it 'unpins the conversation and dispatches CONVERSATION_UPDATED' do
+        allow(Rails.configuration.dispatcher).to receive(:dispatch)
+
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/unpin",
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.reload.pinned).to be(false)
+        expect(Rails.configuration.dispatcher).to have_received(:dispatch)
+          .with(Events::Types::CONVERSATION_UPDATED, kind_of(Time), conversation: kind_of(Conversation),
+                                                                    notifiable_assignee_change: false,
+                                                                    changed_attributes: kind_of(Hash),
+                                                                    performed_by: nil)
       end
     end
   end

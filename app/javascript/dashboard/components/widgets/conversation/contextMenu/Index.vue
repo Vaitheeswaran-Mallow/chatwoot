@@ -24,6 +24,7 @@ const MENU = {
   DELETE: 'delete',
   OPEN_NEW_TAB: 'open-new-tab',
   COPY_LINK: 'copy-link',
+  PIN: 'pin',
 };
 
 export default {
@@ -53,6 +54,10 @@ export default {
       type: String,
       default: null,
     },
+    pinned: {
+      type: Boolean,
+      default: false,
+    },
     conversationLabels: {
       type: Array,
       default: () => [],
@@ -76,6 +81,7 @@ export default {
     'assignLabel',
     'removeLabel',
     'deleteConversation',
+    'togglePin',
     'close',
   ],
   setup() {
@@ -216,6 +222,15 @@ export default {
       // Don't show snooze if the conversation is already snoozed/resolved/pending
       return this.status === wootConstants.STATUS_TYPE.OPEN;
     },
+    pinOption() {
+      return {
+        key: this.MENU.PIN,
+        icon: this.pinned ? 'pin-off' : 'pin',
+        label: this.pinned
+          ? this.$t('CONVERSATION.CARD_CONTEXT_MENU.UNPIN')
+          : this.$t('CONVERSATION.CARD_CONTEXT_MENU.PIN'),
+      };
+    },
   },
   mounted() {
     this.$store.dispatch('inboxAssignableAgents/fetch', [this.inboxId]);
@@ -238,6 +253,10 @@ export default {
     },
     deleteConversation() {
       this.$emit('deleteConversation', this.chatId);
+    },
+    onTogglePin() {
+      this.$emit('togglePin', this.chatId);
+      this.$emit('close');
     },
     openInNewTab() {
       if (!this.conversationUrl) return;
@@ -296,6 +315,10 @@ export default {
         variant="icon"
         @click.stop="$emit('markAsRead')"
       />
+      <hr class="m-1 rounded border-b border-n-weak dark:border-n-weak" />
+    </template>
+    <template v-if="isAllowed([MENU.PIN])">
+      <MenuItem :option="pinOption" variant="icon" @click.stop="onTogglePin" />
       <hr class="m-1 rounded border-b border-n-weak dark:border-n-weak" />
     </template>
     <template v-if="isAllowed([MENU.STATUS, MENU.SNOOZE])">

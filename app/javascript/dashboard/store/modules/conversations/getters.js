@@ -161,6 +161,10 @@ const getters = {
   getCopilotAssistant: _state => {
     return _state.copilotAssistant;
   },
+  getPinnedMessages: (_state, _getters) => {
+    const { messages = [] } = _getters.getSelectedChat;
+    return messages.filter(message => message.pinned);
+  },
 };
 
 export default getters;

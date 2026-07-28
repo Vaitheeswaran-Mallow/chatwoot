@@ -796,4 +796,83 @@ describe('#addMentions', () => {
       ]);
     });
   });
+
+  describe('#togglePin', () => {
+    it('calls pin endpoint when message is not pinned', async () => {
+      axios.post.mockResolvedValue();
+      const state = {
+        allConversations: [
+          {
+            id: 1,
+            messages: [{ id: 10, pinned: false }],
+          },
+        ],
+      };
+      await actions.togglePin({ state }, { conversationId: 1, messageId: 10 });
+      expect(axios.post).toHaveBeenCalledWith(
+        '/api/v1/conversations/1/messages/10/pin'
+      );
+    });
+
+    it('calls unpin endpoint when message is already pinned', async () => {
+      axios.post.mockResolvedValue();
+      const state = {
+        allConversations: [
+          {
+            id: 1,
+            messages: [{ id: 10, pinned: true }],
+          },
+        ],
+      };
+      await actions.togglePin({ state }, { conversationId: 1, messageId: 10 });
+      expect(axios.post).toHaveBeenCalledWith(
+        '/api/v1/conversations/1/messages/10/unpin'
+      );
+    });
+
+    it('rejects on API failure so callers can surface an error', async () => {
+      axios.post.mockRejectedValue(new Error('boom'));
+      const state = {
+        allConversations: [
+          {
+            id: 1,
+            messages: [{ id: 10, pinned: false }],
+          },
+        ],
+      };
+      await expect(
+        actions.togglePin({ state }, { conversationId: 1, messageId: 10 })
+      ).rejects.toThrow('boom');
+    });
+  });
+
+  describe('#toggleConversationPin', () => {
+    it('calls pin endpoint when conversation is not pinned', async () => {
+      axios.post.mockResolvedValue();
+      const state = {
+        allConversations: [{ id: 1, pinned: false }],
+      };
+      await actions.toggleConversationPin({ state }, { conversationId: 1 });
+      expect(axios.post).toHaveBeenCalledWith('/api/v1/conversations/1/pin');
+    });
+
+    it('calls unpin endpoint when conversation is already pinned', async () => {
+      axios.post.mockResolvedValue();
+      const state = {
+        allConversations: [{ id: 1, pinned: true }],
+      };
+      await actions.toggleConversationPin({ state }, { conversationId: 1 });
+      expect(axios.post).toHaveBeenCalledWith('/api/v1/conversations/1/unpin');
+    });
+
+    it('rejects on API failure so callers can surface an error', async () => {
+      axios.post.mockRejectedValue(new Error('boom'));
+      const state = {
+        allConversations: [{ id: 1, pinned: false }],
+      };
+      await expect(
+        actions.toggleConversationPin({ state }, { conversationId: 1 })
+      ).rejects.toThrow('boom');
+    });
+  });
 });

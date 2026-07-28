@@ -228,5 +228,19 @@ describe('#ConversationAPI', () => {
         '/api/v1/conversations/1/attachments'
       );
     });
+
+    it('#pin posts to the conversation pin endpoint', () => {
+      conversationAPI.pin(45);
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/conversations/45/pin'
+      );
+    });
+
+    it('#unpin posts to the conversation unpin endpoint', () => {
+      conversationAPI.unpin(45);
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/conversations/45/unpin'
+      );
+    });
   });
 });

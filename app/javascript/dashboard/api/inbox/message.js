@@ -108,6 +108,18 @@ class MessageApi extends ApiClient {
       }
     );
   }
+
+  pin(conversationId, messageId) {
+    return axios.post(
+      `${this.url}/${conversationId}/messages/${messageId}/pin`
+    );
+  }
+
+  unpin(conversationId, messageId) {
+    return axios.post(
+      `${this.url}/${conversationId}/messages/${messageId}/unpin`
+    );
+  }
 }
 
 export default new MessageApi();

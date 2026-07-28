@@ -35,13 +35,20 @@ RSpec.describe Conversations::EventDataPresenter do
         updated_at: conversation.updated_at.to_f,
         waiting_since: conversation.waiting_since.to_i,
         priority: nil,
-        unread_count: 0
+        unread_count: 0,
+        pinned: conversation.pinned
       }
     end
 
     it 'returns push event payload' do
       # the exceptions are the values that would be added in enterprise edition.
       expect(presenter.push_data.except(:applied_sla, :sla_events)).to include(expected_data)
+    end
+
+    it 'includes pinned reflecting the conversation pinned state' do
+      conversation.update!(pinned: true)
+
+      expect(presenter.push_data[:pinned]).to be(true)
     end
   end
 end

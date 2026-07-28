@@ -10,6 +10,7 @@ import ReplyBox from './ReplyBox.vue';
 import MessageList from 'next/message/MessageList.vue';
 import ConversationLabelSuggestion from './conversation/LabelSuggestion.vue';
 import Banner from 'dashboard/components/ui/Banner.vue';
+import PinnedMessagesBanner from './PinnedMessagesBanner.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
 // stores and apis
@@ -42,6 +43,7 @@ export default {
     ReplyBox,
     Banner,
     ConversationLabelSuggestion,
+    PinnedMessagesBanner,
     Spinner,
   },
   mixins: [inboxMixin],
@@ -457,6 +459,7 @@ export default {
       class="mx-2 mt-2 overflow-hidden rounded-lg"
       :banner-message="$t('CONVERSATION.OLD_INSTAGRAM_INBOX_REPLY_BANNER')"
     />
+    <PinnedMessagesBanner />
     <MessageList
       ref="conversationPanelRef"
       class="conversation-panel flex-shrink flex-grow basis-px flex flex-col overflow-y-auto relative h-full m-0 pb-4"

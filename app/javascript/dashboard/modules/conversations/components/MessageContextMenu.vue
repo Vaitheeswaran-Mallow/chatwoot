@@ -76,6 +76,17 @@ export default {
     messageContent() {
       return this.message.content;
     },
+    isPinned() {
+      return !!this.message.pinned;
+    },
+    pinLabel() {
+      return this.isPinned
+        ? this.$t('CONVERSATION.CONTEXT_MENU.UNPIN')
+        : this.$t('CONVERSATION.CONTEXT_MENU.PIN');
+    },
+    pinIcon() {
+      return this.isPinned ? 'pin-off' : 'pin';
+    },
     contentAttributes() {
       return useSnakeCase(
         this.message.content_attributes ?? this.message.contentAttributes
@@ -131,6 +142,17 @@ export default {
     },
     handleReplyTo() {
       this.$emit('replyTo', this.message);
+      this.handleClose();
+    },
+    async handleTogglePin() {
+      try {
+        await this.$store.dispatch('togglePin', {
+          conversationId: this.conversationId,
+          messageId: this.messageId,
+        });
+      } catch (error) {
+        useAlert(this.$t('CONVERSATION.PINNED_MESSAGES.ERROR'));
+      }
       this.handleClose();
     },
     openDeleteModal() {
@@ -214,6 +236,15 @@ export default {
           }"
           variant="icon"
           @click.stop="handleCopy"
+        />
+        <MenuItem
+          v-if="enabledOptions['pin']"
+          :option="{
+            icon: pinIcon,
+            label: pinLabel,
+          }"
+          variant="icon"
+          @click.stop="handleTogglePin"
         />
         <MenuItem
           v-if="enabledOptions['translate']"

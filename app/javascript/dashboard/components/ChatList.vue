@@ -24,6 +24,7 @@ import ConversationFilter from 'next/filter/ConversationFilter.vue';
 import SaveCustomView from 'next/filter/SaveCustomView.vue';
 import ChatTypeTabs from './widgets/ChatTypeTabs.vue';
 import ConversationItem from './ConversationItem.vue';
+import PinnedConversationsGroup from './widgets/conversation/PinnedConversationsGroup.vue';
 import DeleteCustomViews from 'dashboard/routes/dashboard/customviews/DeleteCustomViews.vue';
 import ConversationBulkActions from './widgets/conversation/conversationBulkActions/Index.vue';
 import TeleportWithDirection from 'dashboard/components-next/TeleportWithDirection.vue';
@@ -336,6 +337,14 @@ const conversationList = computed(() => {
 
   return localConversationList;
 });
+
+const pinnedConversations = computed(() =>
+  conversationList.value.filter(conversation => conversation.pinned)
+);
+
+const unpinnedConversations = computed(() =>
+  conversationList.value.filter(conversation => !conversation.pinned)
+);
 
 const showEndOfListMessage = computed(() => {
   return (
@@ -826,6 +835,14 @@ const handleDelete = conversationId => {
   deleteConversationDialogRef.value.open();
 };
 
+async function toggleConversationPin(conversationId) {
+  try {
+    await store.dispatch('toggleConversationPin', { conversationId });
+  } catch (error) {
+    useAlert(t('CONVERSATION.CARD_CONTEXT_MENU.API.PIN.FAILED'));
+  }
+}
+
 provide('selectConversation', selectConversation);
 provide('deSelectConversation', deSelectConversation);
 provide('assignAgent', onAssignAgent);
@@ -839,6 +856,7 @@ provide('markAsRead', markAsRead);
 provide('assignPriority', assignPriority);
 provide('isConversationSelected', isConversationSelected);
 provide('deleteConversation', handleDelete);
+provide('togglePin', toggleConversationPin);
 
 watch(activeTeam, () => resetAndFetchData());
 
@@ -951,10 +969,19 @@ watch(conversationFilters, (newVal, oldVal) => {
       class="flex-1 min-h-0 overflow-y-auto conversations-list"
       :class="{ '!overflow-hidden': isContextMenuOpen }"
     >
+      <PinnedConversationsGroup
+        v-if="pinnedConversations.length"
+        :conversations="pinnedConversations"
+        :label="label"
+        :team-id="teamId"
+        :folders-id="foldersId"
+        :conversation-type="conversationType"
+        :show-assignee="showAssigneeInConversationCard"
+      />
       <Virtualizer
         ref="virtualListRef"
         v-slot="{ item, index }"
-        :data="conversationList"
+        :data="unpinnedConversations"
       >
         <ConversationItem
           :source="item"

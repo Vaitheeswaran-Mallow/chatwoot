@@ -133,6 +133,8 @@ Rails.application.routes.draw do
                 member do
                   post :translate
                   post :retry
+                  post :pin
+                  post :unpin
                 end
               end
               resources :assignments, only: [:create]
@@ -144,6 +146,8 @@ Rails.application.routes.draw do
             member do
               post :mute
               post :unmute
+              post :pin
+              post :unpin
               post :transcript
               post :toggle_status
               post :toggle_priority

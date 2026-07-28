@@ -43,6 +43,7 @@ const emit = defineEmits([
   'deleteConversation',
   'selectConversation',
   'deSelectConversation',
+  'togglePin',
 ]);
 
 const router = useRouter();
@@ -245,6 +246,11 @@ const deleteConversation = () => {
   emit('deleteConversation', props.chat.id);
   closeContextMenu();
 };
+
+const onTogglePin = () => {
+  emit('togglePin', props.chat.id);
+  closeContextMenu();
+};
 </script>
 
 <template>
@@ -359,6 +365,12 @@ const deleteConversation = () => {
         class="absolute flex flex-col ltr:right-3 rtl:left-3"
         :class="showMetaSection ? 'top-8' : 'top-4'"
       >
+        <fluent-icon
+          v-if="chat.pinned"
+          icon="pin"
+          size="14"
+          class="text-n-slate-10 ltr:ml-auto rtl:mr-auto mb-1"
+        />
         <span class="ml-auto font-normal leading-4 text-xxs">
           <TimeAgo
             :last-activity-timestamp="chat.timestamp"
@@ -393,6 +405,7 @@ const deleteConversation = () => {
         :status="chat.status"
         :inbox-id="inbox.id"
         :priority="chat.priority"
+        :pinned="chat.pinned"
         :chat-id="chat.id"
         :has-unread-messages="hasUnread"
         :conversation-labels="chat.labels"
@@ -407,6 +420,7 @@ const deleteConversation = () => {
         @mark-as-read="markAsRead"
         @assign-priority="assignPriority"
         @delete-conversation="deleteConversation"
+        @toggle-pin="onTogglePin"
         @close="closeContextMenu"
       />
     </ContextMenu>
